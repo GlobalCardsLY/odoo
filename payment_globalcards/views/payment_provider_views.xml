@@ -11,18 +11,18 @@
                     <field name="globalcards_checkout_url"
                            string="Checkout URL"
                            placeholder="https://"
-                           required="code == 'globalcards' and is_live"/>
+                           required="code == 'globalcards' and state == 'enabled'"/>
                     <field name="globalcards_merchant_key"
                            string="Merchant Key"
-                           required="code == 'globalcards' and is_live"/>
+                           required="code == 'globalcards' and state == 'enabled'"/>
                     <field name="globalcards_test_merchant_key" string="Test Merchant Key"/>
                     <field name="globalcards_password"
                            string="Password"
                            password="True"
-                           required="code == 'globalcards' and is_live"/>
+                           required="code == 'globalcards' and state == 'enabled'"/>
                     <field name="globalcards_hash_algorithm"
                            string="Hash Algorithm"
-                           required="code == 'globalcards' and is_live"/>
+                           required="code == 'globalcards' and state == 'enabled'"/>
                     <field name="globalcards_callback_url" string="Callback URL" readonly="1"/>
                 </group>
             </group>

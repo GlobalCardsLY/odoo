@@ -1,11 +1,11 @@
-# GlobalCards payment provider for Odoo 20
+# GlobalCards payment provider for Odoo 19
 
 Accept card payments in Odoo through the GlobalCards hosted checkout (Visa, MasterCard, Mada).
 Customers enter their card details on the GlobalCards page, never in Odoo.
 
 | Module | Version | License |
 |---|---|---|
-| [payment_globalcards](payment_globalcards) | 20.0.1.0.0 | LGPL-3 |
+| [payment_globalcards](payment_globalcards) | 19.0.1.0.0 | LGPL-3 |
 
 ## Features
 
@@ -17,7 +17,7 @@ Customers enter their card details on the GlobalCards page, never in Odoo.
 
 ## Requirements
 
-- Odoo 20.0 Community or Enterprise, on your own server or Odoo.sh. Odoo Online cannot run custom modules.
+- Odoo 19.0 Community or Enterprise, on your own server or Odoo.sh. Odoo Online cannot run custom modules.
 - A GlobalCards merchant account (merchant key and password).
 
 ## Install

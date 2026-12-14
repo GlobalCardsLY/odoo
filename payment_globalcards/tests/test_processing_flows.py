@@ -57,7 +57,7 @@ class TestProcessingFlows(GlobalCardsCommon, PaymentHttpCommon):
             response = self._make_http_post_request(url, data=self._callback())
         self.assertEqual(response.status_code, 200)
         self.assertEqual(api.call_args.kwargs['json']['payment_id'], self.payment_id)
-        self.assertEqual(record.call_args.args[0]['order_status'], 'decline')
+        self.assertEqual(record.call_args.args[1]['order_status'], 'decline')
 
     @mute_logger('odoo.addons.payment_globalcards.controllers.main')
     def test_webhook_refuses_invalid_hash(self):
@@ -118,7 +118,7 @@ class TestProcessingFlows(GlobalCardsCommon, PaymentHttpCommon):
             'order_id': self.reference,
             'hash': self.provider._globalcards_calculate_hash([self.reference]),
         })
-        self.assertEqual(record.call_args.args[0]['order_status'], 'prepare')
+        self.assertEqual(record.call_args.args[1]['order_status'], 'prepare')
         tx.invalidate_recordset()
         self.assertEqual(tx.state, 'pending')
 

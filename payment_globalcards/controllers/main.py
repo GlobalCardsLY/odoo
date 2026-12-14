@@ -56,7 +56,7 @@ class GlobalCardsController(http.Controller):
             )
             raise ServiceUnavailable() from None
 
-        tx_sudo._record({
+        tx_sudo._process(const.PROVIDER_CODE, {
             **status_data,
             'event_type': data.get('type'),
             'event_status': data.get('status'),
@@ -105,7 +105,7 @@ class GlobalCardsController(http.Controller):
         if tx_sudo and self._is_valid_access_token(access_token, tx_sudo):
             if tx_sudo.state in const.OPEN_TX_STATES:
                 try:
-                    tx_sudo._record(tx_sudo._globalcards_fetch_status())
+                    tx_sudo._process(const.PROVIDER_CODE, tx_sudo._globalcards_fetch_status())
                 except ValidationError as error:
                     _logger.warning(
                         "Unable to obtain the status of transaction %s: %s",
@@ -113,7 +113,7 @@ class GlobalCardsController(http.Controller):
                     )
             if tx_sudo.state == 'draft':
                 if outcome == 'success':
-                    tx_sudo.with_context(payment_safe_write=True)._set_pending()
+                    tx_sudo._set_pending()
                 elif outcome == 'cancel' and tx_sudo.landing_route:
                     return request.redirect(tx_sudo.landing_route)
         return request.redirect('/payment/status')

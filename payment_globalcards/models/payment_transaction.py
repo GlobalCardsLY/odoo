@@ -192,7 +192,7 @@ class PaymentTransaction(models.Model):
                 amount=amount,
             ),
         )
-        self._record({
+        self._process(const.PROVIDER_CODE, {
             'reference': source_tx.reference,
             'payment_id': response.get('payment_id'),
             'order_status': response.get('status'),
@@ -241,7 +241,7 @@ class PaymentTransaction(models.Model):
                 amount=formatted_amount,
             ),
         )
-        self._record({
+        self._process(const.PROVIDER_CODE, {
             'reference': source_tx.reference,
             'payment_id': response.get('payment_id'),
             'event_type': 'refund',
@@ -316,7 +316,7 @@ class PaymentTransaction(models.Model):
         is_final = self.state in ('authorized', 'done')
         if payment_data.get('payment_id') and not is_final:
             self.provider_reference = payment_data['payment_id']
-        payment_method = self.provider_id._get_pm_from_code(
+        payment_method = self.env['payment.method']._get_from_code(
             (payment_data.get('brand') or '').lower(), mapping=const.PAYMENT_METHODS_MAPPING,
         )
         if payment_method and not is_final:

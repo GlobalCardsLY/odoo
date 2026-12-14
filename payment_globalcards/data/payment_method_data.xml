@@ -5,8 +5,7 @@
         <field name="name">Online payment</field>
         <field name="code">globalcards</field>
         <field name="sequence">5</field>
-        <field name="provider_id" ref="payment_provider_globalcards"/>
-        <field name="image" type="bytes" file="payment/static/img/card.png"/>
+        <field name="image" type="base64" file="payment/static/img/card.png"/>
         <field name="support_tokenization">False</field>
         <field name="support_express_checkout">False</field>
         <field name="support_manual_capture">full_only</field>
@@ -18,8 +17,7 @@
         <field name="code">globalcards_visa</field>
         <field name="primary_payment_method_id" ref="payment_method_globalcards"/>
         <field name="sequence">10</field>
-        <field name="provider_id" ref="payment_provider_globalcards"/>
-        <field name="image" type="bytes" file="payment/static/img/visa.png"/>
+        <field name="image" type="base64" file="payment/static/img/visa.png"/>
     </record>
 
     <record id="payment_method_globalcards_mastercard" model="payment.method">
@@ -27,8 +25,7 @@
         <field name="code">globalcards_mastercard</field>
         <field name="primary_payment_method_id" ref="payment_method_globalcards"/>
         <field name="sequence">20</field>
-        <field name="provider_id" ref="payment_provider_globalcards"/>
-        <field name="image" type="bytes" file="payment/static/img/mastercard.png"/>
+        <field name="image" type="base64" file="payment/static/img/mastercard.png"/>
     </record>
 
     <record id="payment_method_globalcards_mada" model="payment.method">
@@ -36,8 +33,7 @@
         <field name="code">globalcards_mada</field>
         <field name="primary_payment_method_id" ref="payment_method_globalcards"/>
         <field name="sequence">30</field>
-        <field name="provider_id" ref="payment_provider_globalcards"/>
-        <field name="image" type="bytes" file="payment/static/img/mada.png"/>
+        <field name="image" type="base64" file="payment/static/img/mada.png"/>
     </record>
 
 </odoo>

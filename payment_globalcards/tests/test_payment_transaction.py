@@ -42,7 +42,7 @@ class TestPaymentTransaction(GlobalCardsCommon):
         self.assertNotIn('auth', payload)
 
     def test_live_provider_uses_live_merchant_key(self):
-        self.provider.is_live = True
+        self.provider.state = 'enabled'
         tx = self._create_transaction(flow='redirect')
         self.assertEqual(
             tx._globalcards_prepare_session_payload()['merchant_key'], 'live-merchant-key',
@@ -50,7 +50,7 @@ class TestPaymentTransaction(GlobalCardsCommon):
 
     def test_live_provider_requires_live_merchant_key(self):
         with self.assertRaises(ValidationError):
-            self.provider.write({'is_live': True, 'globalcards_merchant_key': '  '})
+            self.provider.write({'state': 'enabled', 'globalcards_merchant_key': '  '})
 
     def test_checkout_url_must_be_https(self):
         with self.assertRaises(ValidationError):
@@ -135,7 +135,7 @@ class TestPaymentTransaction(GlobalCardsCommon):
         self.assertEqual(
             body['hash'], self.provider._globalcards_calculate_hash([self.payment_id, '100.00']),
         )
-        self._apply(refund_tx, record.call_args.args[0])
+        self._apply(refund_tx, record.call_args.args[1])
         self.assertEqual(refund_tx.state, 'pending')
 
     def test_refund_callback_is_routed_to_open_refund(self):
@@ -192,7 +192,7 @@ class TestPaymentTransaction(GlobalCardsCommon):
         ):
             capture_tx = tx._capture()
         self.assertEqual(api.call_args.args[1], 'payment/capture')
-        self._apply(capture_tx, record.call_args.args[0])
+        self._apply(capture_tx, record.call_args.args[1])
         self.assertEqual(capture_tx.state, 'done')
         self.assertEqual(tx.state, 'done')
 

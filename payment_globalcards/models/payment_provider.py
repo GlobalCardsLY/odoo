@@ -95,7 +95,7 @@ class PaymentProvider(models.Model):
         The test merchant key is not required: a new provider is in test mode before it has any
         credentials.
         """
-        for provider in self.filtered(lambda p: p.code == const.PROVIDER_CODE and p.is_live):
+        for provider in self.filtered(lambda p: p.code == const.PROVIDER_CODE and p.state == 'enabled'):
             required = {
                 'globalcards_checkout_url',
                 'globalcards_password',
@@ -183,11 +183,11 @@ class PaymentProvider(models.Model):
     # === BUSINESS METHODS === #
 
     @api.model
-    def _find_available_providers(self, *args, is_validation=False, report=None, **kwargs):
+    def _get_compatible_providers(self, *args, is_validation=False, report=None, **kwargs):
         """ Override of `payment` to hide the provider for validation operations: the platform
         refuses a plain purchase of a zero amount.
         """
-        providers = super()._find_available_providers(
+        providers = super()._get_compatible_providers(
             *args, is_validation=is_validation, report=report, **kwargs,
         )
         if is_validation:
@@ -210,7 +210,7 @@ class PaymentProvider(models.Model):
         :rtype: str
         """
         self.ensure_one()
-        return self.globalcards_merchant_key if self.is_live else self.globalcards_test_merchant_key
+        return self.globalcards_merchant_key if self.state == 'enabled' else self.globalcards_test_merchant_key
 
     def _globalcards_calculate_hash(self, values, ascii_only=False):
         """ Return the platform hash of the values with the provider's password and algorithm.
