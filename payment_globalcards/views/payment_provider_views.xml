@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <record id="payment_provider_form_globalcards" model="ir.ui.view">
+        <field name="name">GlobalCards Provider Form</field>
+        <field name="model">payment.provider</field>
+        <field name="inherit_id" ref="payment.payment_provider_form"/>
+        <field name="arch" type="xml">
+            <group name="provider_credentials" position="inside">
+                <group invisible="code != 'globalcards'" name="globalcards_credentials">
+                    <field name="globalcards_checkout_url"
+                           string="Checkout URL"
+                           placeholder="https://"
+                           required="code == 'globalcards' and is_live"/>
+                    <field name="globalcards_merchant_key"
+                           string="Merchant Key"
+                           required="code == 'globalcards' and is_live"/>
+                    <field name="globalcards_test_merchant_key" string="Test Merchant Key"/>
+                    <field name="globalcards_password"
+                           string="Password"
+                           password="True"
+                           required="code == 'globalcards' and is_live"/>
+                    <field name="globalcards_hash_algorithm"
+                           string="Hash Algorithm"
+                           required="code == 'globalcards' and is_live"/>
+                    <field name="globalcards_callback_url" string="Callback URL" readonly="1"/>
+                </group>
+            </group>
+            <group name="provider_credentials" position="after">
+                <div name="globalcards_data_notice"
+                     class="alert alert-info"
+                     role="alert"
+                     invisible="code != 'globalcards'">
+                    This provider needs a GlobalCards merchant account. For each payment Odoo sends
+                    GlobalCards your merchant key, the payment reference, amount, currency and
+                    description, the return and callback addresses of this database and a hash
+                    signed with your password; no customer name, email, address or phone. Refunds
+                    and captures send the payment identifier, the amount and a hash.
+                    Customers enter their card details on the GlobalCards hosted checkout, never in
+                    Odoo. Customers cannot start a payment while the provider is disabled, and
+                    Odoo contacts GlobalCards only about payments made through it. Customers see the
+                    provider's name on receipts and in error messages:
+                    if you rename it, set the name in every language of your portal.
+                </div>
+            </group>
+        </field>
+    </record>
+
+</odoo>

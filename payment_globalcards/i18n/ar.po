@@ -1,0 +1,312 @@
+# Translation of Odoo Server.
+# This file contains the translation of the following modules:
+# 	* payment_globalcards
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: Odoo Server 20.0+e\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-12 00:00+0000\n"
+"PO-Revision-Date: 2026-12-12 00:00+0000\n"
+"Last-Translator: \n"
+"Language-Team: \n"
+"Language: ar\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: \n"
+"Plural-Forms: nplurals=6; plural=n==0 ? 0 : n==1 ? 1 : n==2 ? 2 : n%100>=3 && n%100<=10 ? 3 : n%100>=11 && n%100<=99 ? 4 : 5;\n"
+
+#. module: payment_globalcards
+#: model:ir.module.module,description:base.module_payment_globalcards
+msgid ""
+"\n"
+"Requires a GlobalCards merchant account. Customers pay on the GlobalCards hosted checkout\n"
+"and enter their card details there, never in Odoo. For each payment Odoo sends GlobalCards\n"
+"the merchant key, the payment reference, amount, currency and description, the return and\n"
+"callback addresses of the database and a hash signed with the password; no customer name,\n"
+"email, address or phone. Refunds and captures are sent to GlobalCards with the payment\n"
+"identifier, the amount and a hash. Customers cannot start a payment while the provider is\n"
+"disabled, and Odoo contacts GlobalCards only about payments made through it.\n"
+msgstr ""
+"\n"
+"يتطلب حساب تاجر لدى GlobalCards. يدفع العملاء على صفحة الدفع المستضافة لدى GlobalCards\n"
+"ويُدخلون بيانات بطاقاتهم هناك، وليس في Odoo أبداً. لكل عملية دفع يرسل Odoo إلى GlobalCards\n"
+"مفتاح التاجر، ومرجع الدفع، والمبلغ، والعملة، والوصف، وعنوانَي العودة والإشعار الخاصين بقاعدة البيانات،\n"
+"وتوقيعاً مشفّراً بكلمة المرور؛ دون اسم العميل أو بريده الإلكتروني أو عنوانه أو هاتفه. تُرسَل عمليات\n"
+"الاسترداد والتحصيل إلى GlobalCards مع معرّف الدفع والمبلغ وتوقيع مشفّر. لا يمكن للعملاء بدء عملية\n"
+"دفع عندما يكون المزوّد معطّلاً، ولا يتواصل Odoo مع GlobalCards إلا بخصوص المدفوعات التي تتم من خلاله.\n"
+
+#. module: payment_globalcards
+#. odoo-python
+#: code:addons/payment_globalcards/models/payment_provider.py:0
+msgid "%(provider)s: The following fields must be filled: %(fields)s"
+msgstr "%(provider)s: يجب تعبئة الحقول التالية: %(fields)s"
+
+#. module: payment_globalcards
+#. odoo-python
+#: code:addons/payment_globalcards/models/payment_transaction.py:0
+msgid "%(provider)s: The payment could not be started. %(details)s"
+msgstr "%(provider)s: تعذّر بدء عملية الدفع. %(details)s"
+
+#. module: payment_globalcards
+#. odoo-python
+#: code:addons/payment_globalcards/models/payment_provider.py:0
+msgid "%s: The Checkout URL must start with https://."
+msgstr "%s: يجب أن يبدأ رابط صفحة الدفع بـ https://."
+
+#. module: payment_globalcards
+#: model:ir.module.module,summary:base.module_payment_globalcards
+msgid "Accept online payments through the GlobalCards hosted checkout."
+msgstr "استقبل المدفوعات الإلكترونية عبر صفحة الدفع المستضافة لدى GlobalCards."
+
+#. module: payment_globalcards
+#: model_terms:ir.ui.view,arch_db:payment_globalcards.payment_provider_form_globalcards
+msgid "Callback URL"
+msgstr "رابط الإشعار"
+
+#. module: payment_globalcards
+#: model_terms:ir.ui.view,arch_db:payment_globalcards.payment_provider_form_globalcards
+msgid "Checkout URL"
+msgstr "رابط صفحة الدفع"
+
+#. module: payment_globalcards
+#: model:ir.model.fields,field_description:payment_globalcards.field_payment_provider__code
+msgid "Code"
+msgstr "رمز"
+
+#. module: payment_globalcards
+#. odoo-python
+#: code:addons/payment_globalcards/models/payment_provider.py:0
+msgid "Could not establish the connection to the API."
+msgstr "تعذّر الاتصال بواجهة البرمجة (API)."
+
+#. module: payment_globalcards
+#: model:ir.model.fields,field_description:payment_globalcards.field_payment_provider__display_name
+#: model:ir.model.fields,field_description:payment_globalcards.field_payment_transaction__display_name
+msgid "Display Name"
+msgstr "اسم العرض"
+
+#. module: payment_globalcards
+#: model:ir.model.fields.selection,name:payment_globalcards.selection__payment_provider__code__globalcards
+#: model:payment.provider,name:payment_globalcards.payment_provider_globalcards
+msgid "GlobalCards"
+msgstr ""
+
+#. module: payment_globalcards
+#: model:ir.model.fields,field_description:payment_globalcards.field_payment_provider__globalcards_callback_url
+msgid "GlobalCards Callback URL"
+msgstr "رابط إشعار GlobalCards"
+
+#. module: payment_globalcards
+#: model:ir.model.fields,field_description:payment_globalcards.field_payment_provider__globalcards_checkout_url
+msgid "GlobalCards Checkout URL"
+msgstr "رابط صفحة دفع GlobalCards"
+
+#. module: payment_globalcards
+#: model:ir.model.fields,field_description:payment_globalcards.field_payment_provider__globalcards_hash_algorithm
+msgid "GlobalCards Hash Algorithm"
+msgstr "خوارزمية التوقيع لدى GlobalCards"
+
+#. module: payment_globalcards
+#: model:ir.model.fields,field_description:payment_globalcards.field_payment_provider__globalcards_merchant_key
+msgid "GlobalCards Merchant Key"
+msgstr "مفتاح التاجر لدى GlobalCards"
+
+#. module: payment_globalcards
+#: model:ir.model.fields,field_description:payment_globalcards.field_payment_provider__globalcards_password
+msgid "GlobalCards Password"
+msgstr "كلمة مرور GlobalCards"
+
+#. module: payment_globalcards
+#: model:ir.model.fields,field_description:payment_globalcards.field_payment_provider__globalcards_test_merchant_key
+msgid "GlobalCards Test Merchant Key"
+msgstr "مفتاح التاجر التجريبي لدى GlobalCards"
+
+#. module: payment_globalcards
+#: model_terms:ir.ui.view,arch_db:payment_globalcards.payment_provider_form_globalcards
+msgid "Hash Algorithm"
+msgstr "خوارزمية التوقيع"
+
+#. module: payment_globalcards
+#: model:ir.model.fields,field_description:payment_globalcards.field_payment_provider__id
+#: model:ir.model.fields,field_description:payment_globalcards.field_payment_transaction__id
+msgid "ID"
+msgstr "المُعرف"
+
+#. module: payment_globalcards
+#: model:ir.model.fields.selection,name:payment_globalcards.selection__payment_provider__globalcards_hash_algorithm__md5
+msgid "MD5"
+msgstr ""
+
+#. module: payment_globalcards
+#: model:payment.method,name:payment_globalcards.payment_method_globalcards_mada
+msgid "Mada"
+msgstr "مدى"
+
+#. module: payment_globalcards
+#: model:payment.method,name:payment_globalcards.payment_method_globalcards_mastercard
+msgid "MasterCard"
+msgstr ""
+
+#. module: payment_globalcards
+#: model_terms:ir.ui.view,arch_db:payment_globalcards.payment_provider_form_globalcards
+msgid "Merchant Key"
+msgstr "مفتاح التاجر"
+
+#. module: payment_globalcards
+#: model:payment.method,name:payment_globalcards.payment_method_globalcards
+msgid "Online payment"
+msgstr "الدفع الإلكتروني"
+
+#. module: payment_globalcards
+#: model_terms:ir.ui.view,arch_db:payment_globalcards.payment_provider_form_globalcards
+msgid "Password"
+msgstr "كلمة المرور"
+
+#. module: payment_globalcards
+#: model:ir.model,name:payment_globalcards.model_payment_provider
+msgid "Payment Provider"
+msgstr "مزود الدفع"
+
+#. module: payment_globalcards
+#: model:ir.module.module,shortdesc:base.module_payment_globalcards
+msgid "Payment Provider: GlobalCards"
+msgstr "مزود الدفع: GlobalCards"
+
+#. module: payment_globalcards
+#: model:ir.model,name:payment_globalcards.model_payment_transaction
+msgid "Payment Transaction"
+msgstr "معاملة الدفع"
+
+#. module: payment_globalcards
+#. odoo-python
+#: code:addons/payment_globalcards/models/payment_transaction.py:0
+msgid "Payment declined."
+msgstr "تم رفض الدفع."
+
+#. module: payment_globalcards
+#. odoo-python
+#: code:addons/payment_globalcards/models/payment_transaction.py:0
+msgid "Payment declined: %s"
+msgstr "تم رفض الدفع: %s"
+
+#. module: payment_globalcards
+#: model:ir.model.fields.selection,name:payment_globalcards.selection__payment_provider__globalcards_hash_algorithm__sha256
+msgid "SHA256"
+msgstr ""
+
+#. module: payment_globalcards
+#: model_terms:ir.ui.view,arch_db:payment_globalcards.payment_provider_form_globalcards
+msgid "Test Merchant Key"
+msgstr "مفتاح التاجر التجريبي"
+
+#. module: payment_globalcards
+#. odoo-python
+#: code:addons/payment_globalcards/models/payment_provider.py:0
+msgid "The API answered with the HTTP status %s."
+msgstr "ردّت واجهة البرمجة (API) برمز حالة HTTP: %s."
+
+#. module: payment_globalcards
+#. odoo-python
+#: code:addons/payment_globalcards/models/payment_provider.py:0
+msgid "The API returned an invalid response."
+msgstr "أعادت واجهة البرمجة (API) استجابة غير صالحة."
+
+#. module: payment_globalcards
+#. odoo-python
+#: code:addons/payment_globalcards/models/payment_transaction.py:0
+msgid "The API returned an invalid status."
+msgstr "أعادت واجهة البرمجة (API) حالة غير صالحة."
+
+#. module: payment_globalcards
+#. odoo-python
+#: code:addons/payment_globalcards/models/payment_transaction.py:0
+msgid "The API returned no redirect URL."
+msgstr "لم تُرجع واجهة البرمجة (API) رابط إعادة التوجيه."
+
+#. module: payment_globalcards
+#: model:ir.model.fields,help:payment_globalcards.field_payment_provider__globalcards_callback_url
+msgid "The address GlobalCards sends payment results to."
+msgstr "العنوان الذي ترسل إليه GlobalCards نتائج الدفع."
+
+#. module: payment_globalcards
+#: model:ir.model.fields,help:payment_globalcards.field_payment_provider__globalcards_hash_algorithm
+msgid "The algorithm set for your merchant account on GlobalCards."
+msgstr "الخوارزمية المحددة لحساب التاجر الخاص بك لدى GlobalCards."
+
+#. module: payment_globalcards
+#: model:ir.model.fields,help:payment_globalcards.field_payment_provider__globalcards_checkout_url
+msgid "The checkout URL GlobalCards gave you, starting with https://."
+msgstr "رابط صفحة الدفع الذي زوّدتك به GlobalCards، ويبدأ بـ https://."
+
+#. module: payment_globalcards
+#: model:ir.model.fields,help:payment_globalcards.field_payment_provider__globalcards_merchant_key
+msgid "The merchant key used when the provider is live."
+msgstr "مفتاح التاجر المستخدم عندما يكون المزوّد في الوضع الفعلي."
+
+#. module: payment_globalcards
+#: model:ir.model.fields,help:payment_globalcards.field_payment_provider__globalcards_test_merchant_key
+msgid "The merchant key used while the provider is not live."
+msgstr "مفتاح التاجر المستخدم عندما لا يكون المزوّد في الوضع الفعلي."
+
+#. module: payment_globalcards
+#. odoo-python
+#: code:addons/payment_globalcards/models/payment_transaction.py:0
+msgid "The refund was declined."
+msgstr "تم رفض الاسترداد."
+
+#. module: payment_globalcards
+#. odoo-python
+#: code:addons/payment_globalcards/models/payment_transaction.py:0
+msgid "The request was declined."
+msgstr "تم رفض الطلب."
+
+#. module: payment_globalcards
+#: model:ir.model.fields,help:payment_globalcards.field_payment_provider__code
+msgid "The technical code of this payment provider."
+msgstr "الرمز التقني لمزود الدفع هذا."
+
+#. module: payment_globalcards
+#: model_terms:ir.ui.view,arch_db:payment_globalcards.payment_provider_form_globalcards
+msgid ""
+"This provider needs a GlobalCards merchant account. For each payment Odoo sends\n"
+"                    GlobalCards your merchant key, the payment reference, amount, currency and\n"
+"                    description, the return and callback addresses of this database and a hash\n"
+"                    signed with your password; no customer name, email, address or phone. Refunds\n"
+"                    and captures send the payment identifier, the amount and a hash.\n"
+"                    Customers enter their card details on the GlobalCards hosted checkout, never in\n"
+"                    Odoo. Customers cannot start a payment while the provider is disabled, and\n"
+"                    Odoo contacts GlobalCards only about payments made through it. Customers see the\n"
+"                    provider's name on receipts and in error messages:\n"
+"                    if you rename it, set the name in every language of your portal."
+msgstr "يحتاج هذا المزوّد إلى حساب تاجر لدى GlobalCards. لكل عملية دفع يرسل Odoo إلى GlobalCards مفتاح التاجر الخاص بك، ومرجع الدفع، والمبلغ، والعملة، والوصف، وعنوانَي العودة والإشعار الخاصين بقاعدة البيانات هذه، وتوقيعاً مشفّراً بكلمة المرور الخاصة بك؛ دون اسم العميل أو بريده الإلكتروني أو عنوانه أو هاتفه. تُرسِل عمليات الاسترداد والتحصيل معرّف الدفع والمبلغ وتوقيعاً مشفّراً. يُدخل العملاء بيانات بطاقاتهم في صفحة الدفع المستضافة لدى GlobalCards، وليس في Odoo أبداً. لا يمكن للعملاء بدء عملية دفع عندما يكون المزوّد معطّلاً، ولا يتواصل Odoo مع GlobalCards إلا بخصوص المدفوعات التي تتم من خلاله. يرى العملاء اسم المزوّد في الإيصالات ورسائل الخطأ: إذا غيّرت الاسم، فاضبطه بكل لغات البوابة."
+
+#. module: payment_globalcards
+#: model:payment.method,name:payment_globalcards.payment_method_globalcards_visa
+msgid "Visa"
+msgstr ""
+
+#. module: payment_globalcards
+#: model_terms:payment.provider,auth_msg:payment_globalcards.payment_provider_globalcards
+msgid "Your payment has been authorized."
+msgstr "تم التصريح بالدفع."
+
+#. module: payment_globalcards
+#: model_terms:payment.provider,cancel_msg:payment_globalcards.payment_provider_globalcards
+msgid "Your payment has been cancelled."
+msgstr "لقد تم إلغاء الدفع."
+
+#. module: payment_globalcards
+#: model_terms:payment.provider,pending_msg:payment_globalcards.payment_provider_globalcards
+msgid "Your payment has been processed but is waiting for approval."
+msgstr "لقد تمت معالجة مدفوعاتك بنجاح ولكنها بانتظار الموافقة."
+
+#. module: payment_globalcards
+#: model_terms:payment.provider,done_msg:payment_globalcards.payment_provider_globalcards
+msgid "Your payment has been processed."
+msgstr "لقد تمت معالجة الدفع."
+
+#. module: payment_globalcards
+#: model_terms:ir.ui.view,arch_db:payment_globalcards.payment_provider_form_globalcards
+msgid "https://"
+msgstr ""

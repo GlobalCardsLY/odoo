@@ -1,0 +1,132 @@
+<section class="container">
+    <div class="row mt-4 mb-4">
+        <div class="col-md-12 text-center">
+            <h2 class="text-primary">Payment Provider: GlobalCards</h2>
+            <p class="lead">
+                Let your customers pay Odoo invoices online on the GlobalCards hosted checkout.
+                Odoo records the payment on the invoice automatically.
+            </p>
+        </div>
+    </div>
+    <div class="row mb-4">
+        <div class="col-md-12">
+            <div class="alert alert-info">
+                <strong>Requires a GlobalCards merchant account.</strong>
+                The module connects Odoo to the GlobalCards payment service and works only with the
+                credentials GlobalCards gives you. It runs on Odoo 20.0 Community or Enterprise,
+                installed on your own server or on Odoo.sh; Odoo Online cannot run it.
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="container">
+    <div class="row mb-4">
+        <div class="col-md-12">
+            <h3>Pay an invoice online</h3>
+            <ul>
+                <li>The customer opens the invoice in the portal, clicks <em>Pay Now</em> and
+                    chooses <em>Online payment</em> (Visa, MasterCard, Mada).</li>
+                <li>Odoo opens the GlobalCards hosted checkout, where the customer enters the card
+                    details: they never reach Odoo.</li>
+                <li>When the customer comes back, and whenever GlobalCards reports a payment, Odoo
+                    asks GlobalCards for the payment status and updates the transaction.</li>
+                <li>A successful payment pays the invoice; a declined one shows the reason and
+                    leaves <em>Pay Now</em> available.</li>
+            </ul>
+        </div>
+    </div>
+</section>
+
+<section class="container">
+    <div class="row mb-4">
+        <div class="col-md-12">
+            <h3>Set it up</h3>
+            <ol>
+                <li>Install the module and open Invoicing &#9656; Configuration &#9656; Online
+                    Payments &#9656; Payment Providers &#9656; GlobalCards.</li>
+                <li>Enter the Checkout URL, Merchant Key, Test Merchant Key, Password and Hash
+                    Algorithm (MD5 or SHA256) from your GlobalCards account.</li>
+                <li>Choose <em>Test Mode</em> to try it with the test merchant key, or
+                    <em>Enabled</em> for real payments, and tick <em>Published</em>.</li>
+                <li>The payment form shows "Secured by …". Customers see the provider's name
+                    on payment receipts and in error messages. If you rename the
+                    provider, set the name in every language of your portal (the language button
+                    next to the field).</li>
+            </ol>
+            <p>
+                Neutralized copies of the database (for example Odoo.sh staging builds) lose the
+                GlobalCards credentials.
+            </p>
+        </div>
+    </div>
+    <div class="row mb-4">
+        <div class="col-md-12">
+            <h3>What has to be in place</h3>
+            <ul>
+                <li>Odoo must be reachable from the internet over HTTPS: GlobalCards sends payment
+                    results to it and customers return to it. Set the system parameter
+                    <code>web.base.url</code> to that address and
+                    <code>web.base.url.freeze</code> to <code>True</code>; behind a reverse proxy,
+                    start Odoo with <code>proxy_mode</code>.</li>
+                <li>The Odoo server must reach your Checkout URL over HTTPS: after every payment
+                    result and every return Odoo asks GlobalCards for the payment status.</li>
+                <li>Ask GlobalCards to leave the thank-you page off for your checkout: with it,
+                    customers do not come back to Odoo and only GlobalCards' payment result updates
+                    the payment.</li>
+                <li>The module sends GlobalCards its callback address with every payment. If payments
+                    stay pending although GlobalCards shows them paid, send the Callback URL from the
+                    provider form to GlobalCards support and ask them to set it as the notification
+                    URL of your account.</li>
+            </ul>
+        </div>
+    </div>
+</section>
+
+<section class="container">
+    <div class="row mb-4">
+        <div class="col-md-12">
+            <h3>Data sent to GlobalCards</h3>
+            <p>For each payment Odoo sends GlobalCards:</p>
+            <ul>
+                <li>your merchant key and a hash signed with your password;</li>
+                <li>the payment reference, amount, currency and the description
+                    "Payment &lt;reference&gt;";</li>
+                <li>the return and callback addresses of your Odoo database.</li>
+            </ul>
+            <p>
+                It sends no customer name, email, address or phone. Customers enter their card
+                details on the GlobalCards hosted checkout, never in Odoo. Customers cannot start a
+                payment while the provider is disabled, and Odoo contacts GlobalCards only about
+                payments made through it: enabling the provider is your decision.
+            </p>
+        </div>
+    </div>
+</section>
+
+<section class="container">
+    <div class="row mb-4">
+        <div class="col-md-12">
+            <h3>Limitations</h3>
+            <ul>
+                <li>Full and partial refunds, and capture or release of authorized payments, are
+                    sent from Odoo. Saved cards are not supported, and a refund made in GlobalCards
+                    is recorded in Odoo by hand.</li>
+                <li>A partial refund that fails stays pending in Odoo unless GlobalCards returns
+                    the transactions history with the status: check it in the GlobalCards admin
+                    panel.</li>
+                <li>With the Accounting app (Enterprise) a paid invoice shows <em>In Payment</em>
+                    until it is reconciled with the bank statement.</li>
+                <li>If GlobalCards' payment result is lost and the customer closes the tab before
+                    returning, the payment stays in draft and Pay Now is still offered, so the
+                    customer may pay again: compare GlobalCards' payments with Odoo and refund a
+                    duplicate in GlobalCards.</li>
+                <li>If the payment result is lost after the customer returned with a success
+                    GlobalCards could not confirm yet, the transaction stays pending and Pay Now is
+                    hidden: record the payment on the invoice by hand once GlobalCards shows it paid,
+                    otherwise ask a technical administrator to cancel the transaction.</li>
+                <li>The module cannot be uninstalled once payments exist.</li>
+            </ul>
+        </div>
+    </div>
+</section>
