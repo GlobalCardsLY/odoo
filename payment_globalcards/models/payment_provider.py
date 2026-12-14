@@ -1,17 +1,18 @@
+import logging
 from urllib.parse import urlsplit
+
+import requests
 
 from odoo import api, fields, models
 from odoo.exceptions import ValidationError
-from odoo.tools.urls import urljoin
 
 from odoo.addons.payment import utils as payment_utils
 from odoo.addons.payment.const import REPORT_REASONS_MAPPING
-from odoo.addons.payment.logging import get_payment_logger
 from odoo.addons.payment_globalcards import const
 from odoo.addons.payment_globalcards import utils as globalcards_utils
 from odoo.addons.payment_globalcards.controllers.main import GlobalCardsController
 
-_logger = get_payment_logger(__name__)
+_logger = logging.getLogger(__name__)
 
 
 class PaymentProvider(models.Model):
@@ -58,10 +59,11 @@ class PaymentProvider(models.Model):
     def _compute_globalcards_callback_url(self):
         for provider in self:
             provider.globalcards_callback_url = (
-                urljoin(provider.get_base_url(), GlobalCardsController._webhook_url)
+                globalcards_utils.join_url(provider.get_base_url(), GlobalCardsController._webhook_url)
                 if provider.code == const.PROVIDER_CODE else False
             )
 
+    @api.depends('code')
     def _compute_feature_support_fields(self):
         """ Override of `payment` to enable refunds and manual capture. """
         super()._compute_feature_support_fields()
@@ -89,13 +91,14 @@ class PaymentProvider(models.Model):
                 ))
 
     def _check_required_if_provider(self):
-        """ Override of `payment` to require the live merchant key of live providers, credentials
+        """ Override of `payment` to require the credentials of enabled providers only, credentials
         that are more than spaces, and to name the fields as the provider form shows them.
 
-        The test merchant key is not required: a new provider is in test mode before it has any
-        credentials.
+        Core requires the provider-specific fields in test mode too; this provider requires them
+        only when enabled, so that a provider can be put in test mode before it has credentials.
         """
-        for provider in self.filtered(lambda p: p.code == const.PROVIDER_CODE and p.is_live):
+        globalcards_providers = self.filtered(lambda p: p.code == const.PROVIDER_CODE)
+        for provider in globalcards_providers.filtered(lambda p: p.state == 'enabled'):
             required = {
                 'globalcards_checkout_url',
                 'globalcards_password',
@@ -112,7 +115,7 @@ class PaymentProvider(models.Model):
                     "%(provider)s: The following fields must be filled: %(fields)s",
                     provider=provider.name, fields=", ".join(labels),
                 ))
-        super()._check_required_if_provider()
+        super(PaymentProvider, self - globalcards_providers)._check_required_if_provider()
 
     def _globalcards_form_label(self, field_name):
         """ Return the label the provider form shows: the model label without the code label.
@@ -137,7 +140,7 @@ class PaymentProvider(models.Model):
             self.filtered(lambda p: p.code == const.PROVIDER_CODE)._globalcards_name_payment_method()
         return result
 
-    def _update_field_translations(self, field_name, translations, digest=None, source_lang=''):
+    def _update_field_translations(self, field_name, translations, digest=None, source_lang=None):
         """ Override of `base` to follow a name saved with the language button, which bypasses
         `write`. """
         result = super()._update_field_translations(
@@ -175,19 +178,19 @@ class PaymentProvider(models.Model):
 
     def _get_default_payment_method_codes(self):
         """ Override of `payment` to return the default payment method codes. """
-        self.ensure_one()
+        default_codes = super()._get_default_payment_method_codes()
         if self.code != const.PROVIDER_CODE:
-            return super()._get_default_payment_method_codes()
+            return default_codes
         return const.DEFAULT_PAYMENT_METHOD_CODES
 
     # === BUSINESS METHODS === #
 
     @api.model
-    def _find_available_providers(self, *args, is_validation=False, report=None, **kwargs):
+    def _get_compatible_providers(self, *args, is_validation=False, report=None, **kwargs):
         """ Override of `payment` to hide the provider for validation operations: the platform
         refuses a plain purchase of a zero amount.
         """
-        providers = super()._find_available_providers(
+        providers = super()._get_compatible_providers(
             *args, is_validation=is_validation, report=report, **kwargs,
         )
         if is_validation:
@@ -202,15 +205,17 @@ class PaymentProvider(models.Model):
         return providers
 
     def _globalcards_get_merchant_key(self):
-        """ Return the merchant key of the provider's mode: the test key while not live.
+        """ Return the merchant key of the provider's state: the test key unless enabled.
 
         Note: self.ensure_one()
 
-        :return: The live merchant key when live, the test merchant key otherwise.
+        :return: The live merchant key when enabled, the test merchant key otherwise.
         :rtype: str
         """
         self.ensure_one()
-        return self.globalcards_merchant_key if self.is_live else self.globalcards_test_merchant_key
+        if self.state == 'enabled':
+            return self.globalcards_merchant_key
+        return self.globalcards_test_merchant_key
 
     def _globalcards_calculate_hash(self, values, ascii_only=False):
         """ Return the platform hash of the values with the provider's password and algorithm.
@@ -254,32 +259,43 @@ class PaymentProvider(models.Model):
 
     # === REQUEST HELPERS === #
 
-    def _build_request_url(self, endpoint, **kwargs):
-        """ Override of `payment` to build the request URL from the Checkout URL. """
-        if self.code != const.PROVIDER_CODE:
-            return super()._build_request_url(endpoint, **kwargs)
+    def _globalcards_send_api_request(self, method, endpoint, *, json=None, reference=None):
+        """ Send a JSON request to the platform's API and return its JSON object.
+
+        Neither the payload, which carries the merchant key and the hash, nor the payer data of
+        status results are logged.
+
+        Note: self.ensure_one()
+
+        :param str method: The HTTP method of the request.
+        :param str endpoint: The API endpoint, relative to `api/v1/` of the Checkout URL.
+        :param dict json: The JSON body of the request.
+        :param str reference: The reference of the transaction, if any, for the logs.
+        :return: The response content.
+        :rtype: dict
+        :raise ValidationError: If no Checkout URL is set, the platform cannot be reached, refuses
+                                the request or answers something other than a JSON object.
+        """
+        self.ensure_one()
         checkout_url = (self.globalcards_checkout_url or '').strip()
         if not checkout_url:
             _logger.warning("No Checkout URL is set on the provider %s.", self.id)
             raise ValidationError(self.env._("Could not establish the connection to the API."))
-        return urljoin(checkout_url, f'api/v1/{endpoint}')
-
-    def _build_request_headers(self, *args, **kwargs):
-        """ Override of `payment` to build the request headers. """
-        if self.code != const.PROVIDER_CODE:
-            return super()._build_request_headers(*args, **kwargs)
-        return {'Accept': 'application/json'}
-
-    def _log_request(self, method, url, payload, *, reference=None):
-        """ Override of `payment` to leave the merchant key and the hash out of the logs. """
-        if self.code != const.PROVIDER_CODE:
-            return super()._log_request(method, url, payload, reference=reference)
-        return super()._log_request(method, url, None, reference=reference)
-
-    def _log_response(self, response, *, reference=None):
-        """ Override of `payment` to log the outcome without the payer data of status results. """
-        if self.code != const.PROVIDER_CODE:
-            return super()._log_response(response, reference=reference)
+        url = globalcards_utils.join_url(checkout_url, f'api/v1/{endpoint}')
+        subject = reference or f"provider {self.id}"
+        _logger.info("Sending %s API request to %s for %s.", method, url, subject)
+        try:
+            response = requests.request(
+                method,
+                url,
+                json=json,
+                headers={'Accept': 'application/json'},
+                timeout=const.API_TIMEOUT,
+            )
+        except (requests.exceptions.ConnectionError, requests.exceptions.Timeout):
+            raise ValidationError(
+                self.env._("Could not establish the connection to the payment provider.")
+            ) from None
         try:
             content = response.json()
         except ValueError:
@@ -292,26 +308,15 @@ class PaymentProvider(models.Model):
         log = _logger.info if response.ok else _logger.warning
         log(
             "Received HTTP %s from %s for %s: %s",
-            response.status_code, response.url, reference or f"provider {self.id}", safe_content,
+            response.status_code, response.url, subject, safe_content,
         )
-        return None
-
-    def _parse_response_error(self, response):
-        """ Override of `payment` to join the platform's error messages. """
-        if self.code != const.PROVIDER_CODE:
-            return super()._parse_response_error(response)
-        return globalcards_utils.format_api_error(response.json()) or self.env._(
-            "The API answered with the HTTP status %s.", response.status_code,
-        )
-
-    def _parse_response_content(self, response, **kwargs):
-        """ Override of `payment` to refuse anything but a JSON object. """
-        if self.code != const.PROVIDER_CODE:
-            return super()._parse_response_content(response, **kwargs)
-        try:
-            content = response.json()
-        except ValueError:
-            content = None
+        if not response.ok:
+            error_msg = globalcards_utils.format_api_error(content) or self.env._(
+                "The API answered with the HTTP status %s.", response.status_code,
+            )
+            raise ValidationError(
+                self.env._("The payment provider rejected the request.\n%s", error_msg)
+            )
         if not isinstance(content, dict):
             raise ValidationError(self.env._("The API returned an invalid response."))
         return content

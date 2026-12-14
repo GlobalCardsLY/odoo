@@ -1,6 +1,6 @@
 {
     'name': "Payment Provider: GlobalCards",
-    'version': '20.0.1.0.0',
+    'version': '18.0.1.0.0',
     'category': 'Accounting/Payment Providers',
     'sequence': 350,
     'summary': "Accept online payments through the GlobalCards hosted checkout.",
@@ -24,8 +24,8 @@ disabled, and Odoo contacts GlobalCards only about payments made through it.
         'views/payment_globalcards_templates.xml',
         'views/payment_form_templates.xml',
         'views/payment_provider_views.xml',
-        'data/payment_provider_data.xml',
         'data/payment_method_data.xml',
+        'data/payment_provider_data.xml',
     ],
     'post_init_hook': 'post_init_hook',
     'uninstall_hook': 'uninstall_hook',

@@ -1,4 +1,5 @@
 import hmac
+import logging
 import pprint
 
 from werkzeug.exceptions import Forbidden, ServiceUnavailable
@@ -8,11 +9,10 @@ from odoo.exceptions import ValidationError
 from odoo.http import request
 
 from odoo.addons.payment import utils as payment_utils
-from odoo.addons.payment.logging import get_payment_logger
 from odoo.addons.payment_globalcards import const
 from odoo.addons.payment_globalcards import utils as globalcards_utils
 
-_logger = get_payment_logger(__name__)
+_logger = logging.getLogger(__name__)
 
 
 class GlobalCardsController(http.Controller):
@@ -38,7 +38,7 @@ class GlobalCardsController(http.Controller):
             "Notification received from the platform with data:\n%s",
             pprint.pformat(globalcards_utils.callback_log_fields(data)),
         )
-        tx_sudo = request.env['payment.transaction'].sudo()._search_by_reference(
+        tx_sudo = request.env['payment.transaction'].sudo()._get_tx_from_notification_data(
             const.PROVIDER_CODE,
             {'reference': data.get('order_number'), 'event_type': data.get('type')},
         )
@@ -56,7 +56,7 @@ class GlobalCardsController(http.Controller):
             )
             raise ServiceUnavailable() from None
 
-        tx_sudo._record({
+        tx_sudo._handle_notification_data(const.PROVIDER_CODE, {
             **status_data,
             'event_type': data.get('type'),
             'event_status': data.get('status'),
@@ -105,7 +105,9 @@ class GlobalCardsController(http.Controller):
         if tx_sudo and self._is_valid_access_token(access_token, tx_sudo):
             if tx_sudo.state in const.OPEN_TX_STATES:
                 try:
-                    tx_sudo._record(tx_sudo._globalcards_fetch_status())
+                    tx_sudo._handle_notification_data(
+                        const.PROVIDER_CODE, tx_sudo._globalcards_fetch_status(),
+                    )
                 except ValidationError as error:
                     _logger.warning(
                         "Unable to obtain the status of transaction %s: %s",
@@ -113,7 +115,7 @@ class GlobalCardsController(http.Controller):
                     )
             if tx_sudo.state == 'draft':
                 if outcome == 'success':
-                    tx_sudo.with_context(payment_safe_write=True)._set_pending()
+                    tx_sudo._set_pending()
                 elif outcome == 'cancel' and tx_sudo.landing_route:
                     return request.redirect(tx_sudo.landing_route)
         return request.redirect('/payment/status')

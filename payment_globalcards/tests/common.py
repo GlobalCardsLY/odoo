@@ -1,7 +1,13 @@
 from odoo.addons.payment.tests.common import PaymentCommon
 
-SEND_API_REQUEST = 'odoo.addons.payment.models.payment_provider.PaymentProvider._send_api_request'
-RECORD = 'odoo.addons.payment.models.payment_transaction.PaymentTransaction._record'
+SEND_API_REQUEST = (
+    'odoo.addons.payment_globalcards.models.payment_provider.PaymentProvider'
+    '._globalcards_send_api_request'
+)
+RECORD = (
+    'odoo.addons.payment.models.payment_transaction.PaymentTransaction'
+    '._handle_notification_data'
+)
 
 
 class GlobalCardsCommon(PaymentCommon):
@@ -49,5 +55,4 @@ class GlobalCardsCommon(PaymentCommon):
         }
 
     def _apply(self, tx, payment_data):
-        self._disable_process_patcher()
-        tx.with_context(payment_safe_write=True)._process(payment_data)
+        tx._process_notification_data(payment_data)

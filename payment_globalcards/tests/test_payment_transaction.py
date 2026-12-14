@@ -42,7 +42,7 @@ class TestPaymentTransaction(GlobalCardsCommon):
         self.assertNotIn('auth', payload)
 
     def test_live_provider_uses_live_merchant_key(self):
-        self.provider.is_live = True
+        self.provider.state = 'enabled'
         tx = self._create_transaction(flow='redirect')
         self.assertEqual(
             tx._globalcards_prepare_session_payload()['merchant_key'], 'live-merchant-key',
@@ -50,7 +50,7 @@ class TestPaymentTransaction(GlobalCardsCommon):
 
     def test_live_provider_requires_live_merchant_key(self):
         with self.assertRaises(ValidationError):
-            self.provider.write({'is_live': True, 'globalcards_merchant_key': '  '})
+            self.provider.write({'state': 'enabled', 'globalcards_merchant_key': '  '})
 
     def test_checkout_url_must_be_https(self):
         with self.assertRaises(ValidationError):
@@ -62,7 +62,7 @@ class TestPaymentTransaction(GlobalCardsCommon):
         self.assertEqual(tx._globalcards_prepare_session_payload()['auth'], 'Y')
 
     def test_three_decimal_currency_amount(self):
-        lyd = self._enable_currency('LYD')
+        lyd = self._prepare_currency('LYD')
         tx = self._create_transaction(flow='redirect', amount=12.5, currency_id=lyd.id)
         self.assertEqual(tx._globalcards_prepare_session_payload()['order']['amount'], '12.500')
 
@@ -128,14 +128,14 @@ class TestPaymentTransaction(GlobalCardsCommon):
             patch(SEND_API_REQUEST, return_value={'payment_id': self.payment_id, 'result': 'accepted'}) as api,
             patch(RECORD) as record,
         ):
-            refund_tx = tx._refund(amount_to_refund=100)
+            refund_tx = tx._send_refund_request(amount_to_refund=100)
         self.assertEqual(api.call_args.args[1], 'payment/refund')
         body = api.call_args.kwargs['json']
         self.assertEqual(body['amount'], '100.00')
         self.assertEqual(
             body['hash'], self.provider._globalcards_calculate_hash([self.payment_id, '100.00']),
         )
-        self._apply(refund_tx, record.call_args.args[0])
+        self._apply(refund_tx, record.call_args.args[1])
         self.assertEqual(refund_tx.state, 'pending')
 
     def test_refund_callback_is_routed_to_open_refund(self):
@@ -143,7 +143,7 @@ class TestPaymentTransaction(GlobalCardsCommon):
             flow='redirect', state='done', provider_reference=self.payment_id,
         )
         refund_tx = tx._create_child_transaction(100, is_refund=True)
-        found = self.env['payment.transaction']._search_by_reference(
+        found = self.env['payment.transaction']._get_tx_from_notification_data(
             'globalcards', {'reference': self.reference, 'event_type': 'refund'},
         )
         self.assertEqual(found, refund_tx)
@@ -190,10 +190,11 @@ class TestPaymentTransaction(GlobalCardsCommon):
             ) as api,
             patch(RECORD) as record,
         ):
-            capture_tx = tx._capture()
+            child_capture_tx = tx._send_capture_request()
+        self.assertFalse(child_capture_tx)
         self.assertEqual(api.call_args.args[1], 'payment/capture')
-        self._apply(capture_tx, record.call_args.args[0])
-        self.assertEqual(capture_tx.state, 'done')
+        self.assertEqual(api.call_args.kwargs['json']['amount'], '1111.11')
+        self._apply(tx, record.call_args.args[1])
         self.assertEqual(tx.state, 'done')
 
     def test_void_releases_authorization_with_full_refund(self):
@@ -203,14 +204,28 @@ class TestPaymentTransaction(GlobalCardsCommon):
         )
         with (
             patch(SEND_API_REQUEST, return_value={'payment_id': self.payment_id, 'result': 'accepted'}) as api,
-            patch(RECORD),
+            patch(RECORD) as record,
         ):
-            void_tx = tx._void()
+            child_void_tx = tx._send_void_request(amount_to_void=tx.amount)
+        self.assertFalse(child_void_tx)
         self.assertEqual(api.call_args.args[1], 'payment/refund')
         self.assertEqual(api.call_args.kwargs['json']['amount'], '1111.11')
+        self._apply(tx, record.call_args.args[1])
+        self.assertEqual(tx.state, 'authorized')
         self._apply(
-            void_tx,
+            tx,
             {**self._status_data('reversal'), 'event_type': 'refund', 'event_status': 'success'},
         )
-        self.assertEqual(void_tx.state, 'cancel')
         self.assertEqual(tx.state, 'cancel')
+
+    @mute_logger('odoo.addons.payment_globalcards.models.payment_transaction')
+    def test_failed_release_keeps_authorization(self):
+        self.provider.capture_manually = True
+        tx = self._create_transaction(
+            flow='redirect', state='authorized', provider_reference=self.payment_id,
+        )
+        self._apply(
+            tx,
+            {**self._status_data('pending'), 'event_type': 'refund', 'event_status': 'fail'},
+        )
+        self.assertEqual(tx.state, 'authorized')

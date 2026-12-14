@@ -23,6 +23,8 @@ STATUS_ENDPOINT = 'payment/status'
 CAPTURE_ENDPOINT = 'payment/capture'
 REFUND_ENDPOINT = 'payment/refund'
 
+API_TIMEOUT = 10
+
 ORDER_STATUS_MAPPING = {
     'pending': ('prepare', '3ds', 'redirect'),
     'authorized': ('pending',),

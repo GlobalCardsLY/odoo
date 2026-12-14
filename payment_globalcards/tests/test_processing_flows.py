@@ -4,8 +4,8 @@ from odoo.exceptions import ValidationError
 from odoo.tests import tagged
 from odoo.tools import mute_logger
 
-from odoo.addons.payment import utils as payment_utils
 from odoo.addons.payment.tests.http_common import PaymentHttpCommon
+from odoo.addons.payment_globalcards import utils as globalcards_utils
 from odoo.addons.payment_globalcards.controllers.main import GlobalCardsController
 from odoo.addons.payment_globalcards.tests.common import (
     RECORD,
@@ -43,7 +43,7 @@ class TestProcessingFlows(GlobalCardsCommon, PaymentHttpCommon):
             'ref': tx.reference,
             'outcome': outcome,
             'access_token': access_token
-            or payment_utils.generate_access_token(tx.reference, tx.amount, env=self.env),
+            or globalcards_utils.generate_access_token(self.env, tx.reference, tx.amount),
         }
 
     @mute_logger('odoo.addons.payment_globalcards.controllers.main')
@@ -57,7 +57,7 @@ class TestProcessingFlows(GlobalCardsCommon, PaymentHttpCommon):
             response = self._make_http_post_request(url, data=self._callback())
         self.assertEqual(response.status_code, 200)
         self.assertEqual(api.call_args.kwargs['json']['payment_id'], self.payment_id)
-        self.assertEqual(record.call_args.args[0]['order_status'], 'decline')
+        self.assertEqual(record.call_args.args[1]['order_status'], 'decline')
 
     @mute_logger('odoo.addons.payment_globalcards.controllers.main')
     def test_webhook_refuses_invalid_hash(self):
@@ -118,7 +118,7 @@ class TestProcessingFlows(GlobalCardsCommon, PaymentHttpCommon):
             'order_id': self.reference,
             'hash': self.provider._globalcards_calculate_hash([self.reference]),
         })
-        self.assertEqual(record.call_args.args[0]['order_status'], 'prepare')
+        self.assertEqual(record.call_args.args[1]['order_status'], 'prepare')
         tx.invalidate_recordset()
         self.assertEqual(tx.state, 'pending')
 
@@ -130,8 +130,8 @@ class TestProcessingFlows(GlobalCardsCommon, PaymentHttpCommon):
             patch(SEND_API_REQUEST, return_value=self._status_response('prepare')),
             patch(RECORD),
         ):
-            response = self.url_open(
-                url, params=self._return_params(tx, 'cancel'), allow_redirects=False,
+            response = self.opener.get(
+                url, params=self._return_params(tx, 'cancel'), allow_redirects=False, timeout=10,
             )
         self.assertTrue(response.headers['Location'].endswith('/my/invoices/42'))
         self.assertEqual(tx.state, 'draft')

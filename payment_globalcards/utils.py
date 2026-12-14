@@ -1,6 +1,9 @@
 import hashlib
 import re
 import string
+from urllib.parse import urlsplit, urlunsplit
+
+from odoo.tools.misc import hmac as hmac_tool
 
 from odoo.addons.payment.const import CURRENCY_MINOR_UNITS
 
@@ -77,3 +80,32 @@ def callback_log_fields(data):
     """
     keys = ('order_number', 'id', 'order_status', 'status', 'type', 'reason')
     return {key: data[key] for key in keys if key in data}
+
+
+def join_url(base, path):
+    """ Append a relative path to a trusted base URL, keeping the base's scheme and host.
+
+    :param str base: The base URL, e.g. 'https://checkout.example.com/'.
+    :param str path: The relative path, e.g. 'api/v1/session'.
+    :return: The joined URL, e.g. 'https://checkout.example.com/api/v1/session'.
+    :rtype: str
+    """
+    scheme, netloc, base_path, query, _fragment = urlsplit(base)
+    joined_path = f"{base_path.rstrip('/')}/{path.lstrip('/')}"
+    return urlunsplit((scheme, netloc, joined_path, query, ''))
+
+
+def generate_access_token(env, *values):
+    """ Return the access token of the values, as `payment.utils.generate_access_token` computes it
+    in a request, so that `payment.utils.check_access_token` accepts it.
+
+    Odoo 18's helper takes the environment from the HTTP request only; this one also works outside
+    a request.
+
+    :param api.Environment env: The environment to read the database secret with.
+    :param list values: The values the token signs.
+    :return: The access token.
+    :rtype: str
+    """
+    token_str = '|'.join(str(value) for value in values)
+    return hmac_tool(env(su=True), 'generate_access_token', token_str)
